@@ -6,7 +6,7 @@
   "outputDirectory": "dist/ElectroBodegon/browser",
   "functions": {
     "api/index.mjs": {
-      "includeFiles": "dist/ElectroBodegon/server/**",
+      "includeFiles": "{dist/ElectroBodegon/server/**,dist/ElectroBodegon/browser/assets/data/**}",
       "maxDuration": 15
     }
   },

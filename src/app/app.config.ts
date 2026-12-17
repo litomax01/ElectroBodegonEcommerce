@@ -11,6 +11,10 @@ import { provideClientHydration, withEventReplay } from '@angular/platform-brows
 import { routes } from './app.routes';
 import { ProductRepository } from './data/repositories/product.repository';
 import { SupabaseProductRepository } from './data/repositories/supabase/supabase-product.repository';
+import { FallbackProductRepository } from './data/repositories/fallback-product.repository';
+import { JsonProductRepository } from './data/repositories/json/json-product.repository';
+import { validarConfigSupabase } from './core/supabase/supabase-config';
+import { environment } from '../environments/environment';
 import { StoreConfigRemotoService } from './core/config/store-config-remoto.service';
 
 export const appConfig: ApplicationConfig = {
@@ -33,8 +37,15 @@ export const appConfig: ApplicationConfig = {
     // Sucursales, asesores y redes editables desde /admin/tienda: se cargan antes del primer render
     // (SSR incluido). Si fallan, se usa la configuración de respaldo de store.config.ts.
     provideAppInitializer(() => inject(StoreConfigRemotoService).cargar()),
-    // Fuente de datos de productos: Supabase. JsonProductRepository se conserva como respaldo técnico
-    // (assets/data/productos.json); para volver a él basta cambiar este useClass.
-    { provide: ProductRepository, useClass: SupabaseProductRepository }
+    // Fuente de datos de productos: Supabase cuando SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY están definidas;
+    // si faltan, el catálogo estático assets/data/productos.json (la tienda funciona sin base de datos;
+    // el panel /admin sí necesita Supabase).
+    {
+      provide: ProductRepository,
+      useFactory: () =>
+        validarConfigSupabase(environment.supabase).ok
+          ? new FallbackProductRepository(new SupabaseProductRepository(), new JsonProductRepository())
+          : new JsonProductRepository()
+    }
   ]
 };

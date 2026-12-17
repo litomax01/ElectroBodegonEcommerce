@@ -1,59 +1,46 @@
-# ElectroBodegon
+# ElectroBodegón
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.4.
+Tienda web de electrodomésticos, TV y línea blanca con catálogo, filtros por categoría y marca, ficha de producto,
+sucursales, pedido por WhatsApp y panel de administración para gestionar el inventario.
 
-## Development server
+**Demo:** https://electro-bodegon.vercel.app · **Stack:** Angular 21 (SSR + hidratación) · TypeScript · Supabase · Vercel
 
-To start a local development server, run:
+## Qué resuelve
+El negocio necesitaba mostrar su catálogo en internet, que cada producto compartiera bien su vista previa en
+WhatsApp/Facebook (por eso SSR) y poder editar precios y productos sin tocar código.
 
-```bash
-ng serve
+## Funcionalidades
+| Área | Detalle |
+|---|---|
+| Catálogo | Búsqueda, filtros por categoría y marca, ofertas, productos destacados |
+| Producto | Galería, precio y oferta, relacionados, datos estructurados (schema.org) y Open Graph |
+| Sucursales | Horarios y mapa; botón de pedido por WhatsApp |
+| SEO | `robots.txt` y `sitemap.xml` dinámicos, canonical, SSR en cada petición |
+| Administración | `/admin`: productos, portada, datos de la tienda (requiere Supabase) |
+| Resiliencia | Si Supabase no responde, la tienda sigue mostrando el catálogo estático `public/assets/data/productos.json` |
+
+## Arquitectura
 ```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+src/app/core        modelos, configuración, servicios (Supabase, analítica, SEO, WhatsApp)
+src/app/data        repositorios: Supabase (principal), JSON (respaldo) y FallbackProductRepository que los une
+src/app/pages       home, catálogo, producto, sucursales
+src/app/admin       panel de administración (carga diferida, sin SSR)
+src/server*         servidor Express: cabeceras de seguridad, robots y sitemap
+supabase/migrations esquema de la base de datos (reproducible)
+docs/               producción, primer usuario administrador, guía del cliente
 ```
+La interfaz solo conoce `ProductRepository`: cambiar de fuente de datos no toca las páginas.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
+## Ejecutar
 ```bash
-ng generate --help
+npm install
+cp .env.example .env     # SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY (opcionales: sin ellas se usa el JSON)
+npm start                # http://localhost:4200
+npm run build && node dist/ElectroBodegon/server/server.mjs   # SSR de producción
 ```
+Despliegue en Vercel y variables de entorno: [`docs/produccion.md`](docs/produccion.md).
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Estado y siguientes pasos
+- Catálogo público y SSR: completos y desplegados.
+- El panel `/admin` necesita un proyecto Supabase vivo: crear uno, aplicar `supabase/migrations/` y definir las variables.
+- Productos sin fotografía real: [`docs/productos-sin-foto-real.md`](docs/productos-sin-foto-real.md).

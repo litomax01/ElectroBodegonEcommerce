@@ -96,7 +96,7 @@ app.get('/sitemap.xml', async (req, res) => {
     return;
   }
   try {
-    const xml = await construirSitemap(origen);
+    const xml = await construirSitemap(origen, browserDistFolder);
     res
       .type('application/xml; charset=utf-8')
       .set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400')
